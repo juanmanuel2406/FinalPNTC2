@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Gestor de tareas</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Librería de estilos: Bootstrap 5 + Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Tema: adapta Bootstrap a la paleta del proyecto (verde azulado / azul petróleo) -->
+  <style>
+    :root {
+      --bs-primary: #0f766e; --bs-primary-rgb: 15, 118, 110;
+      --bs-link-color: #0f766e; --bs-link-hover-color: #115e59;
+      --bs-body-bg: #f5f7fa; --bs-body-color: #1e293b; --bs-body-font-size: 15px;
+      --bs-body-font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+      --bs-border-color: #dfe7ec;
+    }
+    .form-control:focus, .form-select:focus { border-color: #0d9488; box-shadow: 0 0 0 .2rem rgba(13, 148, 136, .18); }
+    .form-control, .form-select { background-color: #fff; }
+    .filter select.form-select { padding-right: 36px; }
+    .bi { line-height: 1; }
+    .button .bi, .text-link .bi, .danger-link .bi { font-size: 1.05em; }
+    body .panel, body .stat { box-shadow: 0 1px 2px rgba(20, 43, 54, .04), 0 6px 18px rgba(20, 43, 54, .05); transition: transform .15s ease, box-shadow .15s ease; }
+    .stat:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(20, 43, 54, .09); }
+    .stat-icon { position: absolute; top: 20px; right: 20px; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: #e6edf0; color: #173c4b; }
+    .stat.pending .stat-icon { background: #fff3d6; color: #a06d0b; }
+    .stat.progress .stat-icon { background: #e7f0ff; color: #2f6db3; }
+    .stat.done .stat-icon { background: #e1f3ed; color: #0f766e; }
+    .stat.progress { height: auto; overflow: visible; display: block; font-size: inherit; background: #fff; }
+    .badge.progress { height: auto; overflow: visible; display: inline-flex; font-size: 11px; }
+    .heading-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #e0f2ee; color: #0f766e; font-size: 17px; margin-right: 10px; vertical-align: middle; }
+    .avatar-sm { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #0f766e, #2f6db3); color: #fff; font-weight: 600; font-size: 13px; margin-right: 12px; flex-shrink: 0; }
+    .avatar-lg { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px; background: linear-gradient(135deg, #0f766e, #2f6db3); color: #fff; font-size: 30px; font-weight: 600; }
+    .bar.progress { height: 10px; background: #edf2f5; border-radius: 6px; }
+    .bar .progress-bar { border-radius: 6px; transition: width .6s ease; }
+    .table > :not(caption) > * > * { padding: 16px 24px; background: transparent; }
+    .table thead th { background: #f8fafb; text-transform: uppercase; letter-spacing: .6px; font-size: 11px; color: #627380; }
+    .table-hover > tbody > tr:hover > * { --bs-table-hover-bg: #f3f8f8; }
+    span.badge { font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+    .input-icon { position: relative; }
+    .input-icon > .bi { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #7d8f9b; pointer-events: none; }
+    .input-icon > input, .input-icon > select { padding-left: 38px; }
+    .info-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 24px 0; }
+    .info-item { border: 1px solid #e3eaee; border-radius: 10px; padding: 14px 16px; background: #fafcfc; }
+    .info-item dt { margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
+    .highlight-card { text-align: center; }
+  </style>
+</head>
+<body><app-root></app-root></body>
+</html>

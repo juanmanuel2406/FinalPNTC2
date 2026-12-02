@@ -1,0 +1,86 @@
+<a class="back-link" routerLink="/tareas"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a tareas</a>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow"><i class="bi bi-kanban-fill me-1" aria-hidden="true"></i> TRABAJO DEL EQUIPO</p>
+    <h1>{{ id ? 'Editar tarea' : 'Nueva tarea' }}</h1>
+    <p>Definí el trabajo y quién será responsable.</p>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert d-flex align-items-center gap-2" role="alert">
+    <i class="bi bi-exclamation-triangle-fill fs-5" aria-hidden="true"></i>
+    <span class="flex-grow-1">{{ error() }}</span>
+    @if (!cargado()) { <button class="button secondary" (click)="cargar()"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Reintentar</button> }
+  </div>
+}
+@if (cargando()) {
+  <p role="status" class="loading d-flex align-items-center gap-2"><span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span> Cargando formulario...</p>
+}
+
+@if (cargado()) {
+  @if (!usuarios().length) {
+    <section class="panel empty">
+      <i class="bi bi-person-exclamation d-block mb-3" style="font-size:44px;color:#d99c26" aria-hidden="true"></i>
+      <h2>Primero necesitás un usuario</h2>
+      <p>Cada tarea debe tener una persona asignada.</p>
+      <a class="button" routerLink="/usuarios/nuevo"><i class="bi bi-person-plus-fill" aria-hidden="true"></i> Registrar usuario</a>
+    </section>
+  } @else {
+    <form class="panel form-panel" [formGroup]="form" (ngSubmit)="guardar()">
+      <h2><span class="heading-icon"><i class="bi {{ id ? 'bi-pencil-square' : 'bi-clipboard-plus' }}" aria-hidden="true"></i></span>Datos de la tarea</h2>
+      <p class="muted">La descripción es opcional. Los demás campos son obligatorios.</p>
+      <fieldset [disabled]="guardando()">
+        <label for="titulo">Título</label>
+        <div class="input-icon">
+          <i class="bi bi-type" aria-hidden="true"></i>
+          <input id="titulo" class="form-control" formControlName="titulo" maxlength="150" placeholder="¿Qué hay que hacer?" aria-describedby="titulo-error"
+            [class.is-invalid]="form.controls.titulo.touched && form.controls.titulo.invalid">
+        </div>
+        @if (form.controls.titulo.touched && form.controls.titulo.invalid) {
+          <small id="titulo-error" class="field-error"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Ingresá un título de hasta 150 caracteres; no puede estar vacío.</small>
+        }
+
+        <label for="descripcion">Descripción <span class="muted">(opcional)</span></label>
+        <textarea id="descripcion" class="form-control" formControlName="descripcion" maxlength="2000" rows="5" placeholder="Agregá los detalles necesarios..."></textarea>
+
+        <div class="form-grid">
+          <div>
+            <label for="estado">Estado</label>
+            <div class="input-icon">
+              <i class="bi bi-flag" aria-hidden="true"></i>
+              <select id="estado" class="form-select" formControlName="estado" [class.is-invalid]="form.controls.estado.touched && form.controls.estado.invalid">
+                @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+              </select>
+            </div>
+            @if (form.controls.estado.touched && form.controls.estado.invalid) {
+              <small class="field-error"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Seleccioná un estado.</small>
+            }
+          </div>
+          <div>
+            <label for="usuario">Responsable</label>
+            <div class="input-icon">
+              <i class="bi bi-person-check" aria-hidden="true"></i>
+              <select id="usuario" class="form-select" formControlName="usuarioAsignadoId" aria-describedby="usuario-error"
+                [class.is-invalid]="form.controls.usuarioAsignadoId.touched && form.controls.usuarioAsignadoId.invalid">
+                <option [ngValue]="0">Seleccionar usuario</option>
+                @for (usuario of usuarios(); track usuario.id) { <option [ngValue]="usuario.id">{{ usuario.nombre }} ({{ usuario.email }})</option> }
+              </select>
+            </div>
+            @if (form.controls.usuarioAsignadoId.touched && form.controls.usuarioAsignadoId.invalid) {
+              <small id="usuario-error" class="field-error"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Seleccioná un usuario.</small>
+            }
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a class="button secondary" routerLink="/tareas">Cancelar</a>
+          <button type="submit" class="button">
+            @if (guardando()) { <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> } @else { <i class="bi bi-check-lg" aria-hidden="true"></i> }
+            {{ guardando() ? 'Guardando...' : (id ? 'Guardar cambios' : 'Crear tarea') }}
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  }
+}

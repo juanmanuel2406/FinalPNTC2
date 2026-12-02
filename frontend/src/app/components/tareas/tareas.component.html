@@ -1,0 +1,89 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow"><i class="bi bi-kanban-fill me-1" aria-hidden="true"></i> TRABAJO DEL EQUIPO</p>
+    <h1>Tareas</h1>
+    <p>Organizá actividades, responsables y estados.</p>
+  </div>
+  <a class="button" routerLink="/tareas/nueva"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva tarea</a>
+</div>
+
+@if (mensaje()) {
+  <p class="success d-flex align-items-center gap-2" role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ mensaje() }}</p>
+}
+@if (error()) {
+  <div class="alert d-flex align-items-center gap-2" role="alert">
+    <i class="bi bi-exclamation-triangle-fill fs-5" aria-hidden="true"></i>
+    <span class="flex-grow-1">{{ error() }}</span>
+    <button class="button secondary" (click)="cargar()"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Reintentar</button>
+  </div>
+}
+
+<section class="panel table-panel">
+  <div class="panel-heading">
+    <h2><span class="heading-icon"><i class="bi bi-list-task" aria-hidden="true"></i></span>Listado de tareas</h2>
+    <div class="filter">
+      <i class="bi bi-funnel text-secondary" aria-hidden="true"></i>
+      <label for="estado-filtro">Estado</label>
+      <select id="estado-filtro" class="form-select" [formControl]="filtro">
+        <option value="">Todos los estados</option>
+        @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+      </select>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <p class="loading d-flex align-items-center gap-2" role="status"><span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span> Cargando tareas...</p>
+  }
+
+  @if (!cargando() && !error()) {
+    @if (tareas().length) {
+      <div class="table-scroll">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Tarea</th><th>Responsable</th><th>Estado</th><th>Creación</th><th>Acciones</th></tr></thead>
+          <tbody>
+            @for (tarea of tareas(); track tarea.id) {
+              <tr>
+                <td><strong>{{ tarea.titulo }}</strong><span class="description">{{ tarea.descripcion || 'Sin descripción' }}</span></td>
+                <td><div class="d-flex align-items-center"><span class="avatar-sm" aria-hidden="true">{{ tarea.usuarioAsignadoNombre.charAt(0).toUpperCase() }}</span>{{ tarea.usuarioAsignadoNombre }}</div></td>
+                <td>
+                  <span class="badge" [class.pending]="tarea.estado === 'Pendiente'" [class.progress]="tarea.estado === 'En Progreso'" [class.done]="tarea.estado === 'Finalizada'">
+                    @switch (tarea.estado) {
+                      @case ('Pendiente') { <i class="bi bi-hourglass-split" aria-hidden="true"></i> }
+                      @case ('En Progreso') { <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> }
+                      @default { <i class="bi bi-check2-circle" aria-hidden="true"></i> }
+                    }{{ tarea.estado }}</span>
+                </td>
+                <td class="text-nowrap"><i class="bi bi-calendar3 text-secondary me-1" aria-hidden="true"></i>{{ tarea.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <div class="row-actions">
+                    <a class="text-link" [routerLink]="['/tareas', tarea.id, 'editar']" [attr.aria-label]="'Editar ' + tarea.titulo"><i class="bi bi-pencil-square" aria-hidden="true"></i> Editar</a>
+                    <button type="button" class="danger-link" (click)="seleccionada.set(tarea)" [attr.aria-label]="'Eliminar ' + tarea.titulo"><i class="bi bi-trash3" aria-hidden="true"></i> Eliminar</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer"><i class="bi bi-collection me-1" aria-hidden="true"></i> {{ tareas().length }} tareas {{ filtro.value ? 'en este estado' : 'registradas' }}</div>
+    } @else {
+      <div class="empty">
+        <i class="bi bi-clipboard2-check d-block mb-3" style="font-size:44px;color:#0f766e" aria-hidden="true"></i>
+        <h3>{{ filtro.value ? 'No hay tareas en este estado' : 'Todavía no hay tareas' }}</h3>
+        <p>{{ filtro.value ? 'Probá otro filtro para ver el resto del trabajo.' : 'Creá la primera tarea y asignala a un usuario.' }}</p>
+        <a class="button" routerLink="/tareas/nueva"><i class="bi bi-plus-lg" aria-hidden="true"></i> Crear tarea</a>
+      </div>
+    }
+  }
+</section>
+
+@if (seleccionada(); as tarea) {
+  <section class="panel confirm-panel" role="region" aria-label="Confirmar eliminación">
+    <h2 class="text-danger"><i class="bi bi-exclamation-octagon-fill me-2" aria-hidden="true"></i>¿Eliminar esta tarea?</h2>
+    <p class="mt-2">Se eliminará <strong>{{ tarea.titulo }}</strong>. Esta acción no se puede deshacer.</p>
+    <div class="form-actions">
+      <button class="button secondary" [disabled]="eliminando()" (click)="seleccionada.set(null)">Cancelar eliminación</button>
+      <button class="button danger" [disabled]="eliminando()" (click)="confirmarEliminar()"><i class="bi bi-trash3" aria-hidden="true"></i> {{ eliminando() ? 'Eliminando...' : 'Confirmar eliminación' }}</button>
+    </div>
+  </section>
+}

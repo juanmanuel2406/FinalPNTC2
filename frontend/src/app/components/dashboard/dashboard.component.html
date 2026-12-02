@@ -1,0 +1,87 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow"><i class="bi bi-grid-1x2-fill me-1" aria-hidden="true"></i> VISTA GENERAL</p>
+    <h1>Dashboard</h1>
+    <p>El trabajo del equipo, en un solo lugar.</p>
+  </div>
+  <a class="button" routerLink="/tareas/nueva"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva tarea</a>
+</div>
+
+@if (error()) {
+  <div class="alert d-flex align-items-center gap-2" role="alert">
+    <i class="bi bi-wifi-off fs-5" aria-hidden="true"></i>
+    <span class="flex-grow-1">{{ error() }}</span>
+    <button class="button secondary" (click)="cargar()"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Reintentar</button>
+  </div>
+}
+@if (cargando()) {
+  <p role="status" class="loading d-flex align-items-center gap-2"><span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span> Cargando resumen...</p>
+}
+
+@if (!cargando() && !error()) {
+  @if (resumen(); as datos) {
+    <div class="stats">
+      <article class="stat">
+        <span class="stat-icon"><i class="bi bi-kanban" aria-hidden="true"></i></span>
+        <span>Total de tareas</span><strong data-testid="total-tareas">{{ datos.totalTareas }}</strong><small>Trabajo registrado</small>
+      </article>
+      <article class="stat pending">
+        <span class="stat-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+        <span>Pendientes</span><strong>{{ datos.pendientes }}</strong><small>Por comenzar</small>
+      </article>
+      <article class="stat progress">
+        <span class="stat-icon"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>
+        <span>En progreso</span><strong>{{ datos.enProgreso }}</strong><small>En manos del equipo</small>
+      </article>
+      <article class="stat done">
+        <span class="stat-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+        <span>Finalizadas</span><strong>{{ datos.finalizadas }}</strong><small>Trabajo completado</small>
+      </article>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="panel">
+        <div class="panel-heading">
+          <h2><span class="heading-icon"><i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i></span>Distribución del trabajo</h2>
+          <span class="muted">Por estado</span>
+        </div>
+        <div class="bar-label"><span><i class="bi bi-circle-fill text-warning me-2 small" aria-hidden="true"></i>Pendiente</span><strong>{{ datos.pendientes }} · {{ porcentaje(datos.pendientes) }}%</strong></div>
+        <div class="bar progress" role="progressbar" aria-label="Pendientes" [attr.aria-valuenow]="porcentaje(datos.pendientes)" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar pending-fill" [style.width.%]="porcentaje(datos.pendientes)"></div>
+        </div>
+        <div class="bar-label"><span><i class="bi bi-circle-fill text-primary me-2 small" style="color:#4a87c8 !important" aria-hidden="true"></i>En Progreso</span><strong>{{ datos.enProgreso }} · {{ porcentaje(datos.enProgreso) }}%</strong></div>
+        <div class="bar progress" role="progressbar" aria-label="En progreso" [attr.aria-valuenow]="porcentaje(datos.enProgreso)" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar progress-fill progress-bar-striped progress-bar-animated" [style.width.%]="porcentaje(datos.enProgreso)"></div>
+        </div>
+        <div class="bar-label"><span><i class="bi bi-circle-fill me-2 small" style="color:#16988c" aria-hidden="true"></i>Finalizada</span><strong>{{ datos.finalizadas }} · {{ porcentaje(datos.finalizadas) }}%</strong></div>
+        <div class="bar progress" role="progressbar" aria-label="Finalizadas" [attr.aria-valuenow]="porcentaje(datos.finalizadas)" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar done-fill" [style.width.%]="porcentaje(datos.finalizadas)"></div>
+        </div>
+        @if (datos.totalTareas === 0) {
+          <p class="muted mt-4 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i> Todavía no hay tareas. Registrá un usuario y creá la primera.</p>
+        }
+      </section>
+
+      <section class="panel highlight-card">
+        <h2><span class="heading-icon"><i class="bi bi-trophy-fill" aria-hidden="true"></i></span>Mayor cantidad de tareas</h2>
+        <p class="muted mb-0">Usuario con más tareas asignadas</p>
+        @if (datos.usuarioConMasTareas; as usuario) {
+          <div class="avatar-lg mx-auto mt-4">{{ usuario.nombre.charAt(0).toUpperCase() }}</div>
+          <h3 class="mt-3">{{ usuario.nombre }}</h3>
+          <p><span class="badge rounded-pill text-bg-primary fs-6"><i class="bi bi-list-check" aria-hidden="true"></i> {{ usuario.cantidadTareas }}</span> tareas asignadas</p>
+          <a class="text-link" [routerLink]="['/usuarios', usuario.id]">Ver usuario <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        } @else {
+          <p class="empty-small"><i class="bi bi-person-dash d-block fs-2 mb-2" aria-hidden="true"></i>Sin asignaciones por el momento.</p>
+        }
+      </section>
+    </div>
+
+    <section class="callout">
+      <div class="d-flex align-items-center gap-3">
+        <span class="heading-icon m-0 flex-shrink-0" style="width:46px;height:46px;font-size:22px"><i class="bi bi-people-fill" aria-hidden="true"></i></span>
+        <div><h2>Un equipo organizado empieza por las personas</h2><p>Registrá los usuarios para asignarles tareas y seguir sus avances.</p></div>
+      </div>
+      <a class="button secondary" routerLink="/usuarios">Ver usuarios <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </section>
+  }
+}

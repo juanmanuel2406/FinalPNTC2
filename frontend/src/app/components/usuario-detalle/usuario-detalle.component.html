@@ -1,0 +1,39 @@
+<a class="back-link" routerLink="/usuarios"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a usuarios</a>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow"><i class="bi bi-people-fill me-1" aria-hidden="true"></i> EL EQUIPO</p>
+    <h1>Detalle de usuario</h1>
+    <p>Información de la persona registrada.</p>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert d-flex align-items-center gap-2" role="alert">
+    <i class="bi bi-exclamation-triangle-fill fs-5" aria-hidden="true"></i>
+    <span class="flex-grow-1">{{ error() }}</span>
+    <button class="button secondary" (click)="cargar()"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Reintentar</button>
+  </div>
+}
+@if (cargando()) {
+  <p role="status" class="loading d-flex align-items-center gap-2"><span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span> Cargando usuario...</p>
+}
+
+@if (!cargando() && !error()) {
+  @if (usuario(); as persona) {
+    <section class="panel form-panel">
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <div class="avatar-lg" aria-hidden="true">{{ persona.nombre.charAt(0).toUpperCase() }}</div>
+        <div>
+          <h2 class="fs-4">{{ persona.nombre }}</h2>
+          <span class="badge rounded-pill text-bg-primary mt-2"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Miembro del equipo</span>
+        </div>
+      </div>
+      <dl class="info-list">
+        <div class="info-item"><dt><i class="bi bi-hash" aria-hidden="true"></i> ID</dt><dd>{{ persona.id }}</dd></div>
+        <div class="info-item"><dt><i class="bi bi-envelope" aria-hidden="true"></i> Email</dt><dd>{{ persona.email }}</dd></div>
+        <div class="info-item"><dt><i class="bi bi-calendar-check" aria-hidden="true"></i> Fecha de alta</dt><dd>{{ persona.fechaAlta | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+      </dl>
+      <a class="button" routerLink="/tareas/nueva"><i class="bi bi-clipboard-plus" aria-hidden="true"></i> Crear tarea</a>
+    </section>
+  }
+}

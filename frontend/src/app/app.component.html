@@ -1,0 +1,18 @@
+<a class="skip-link" href="#contenido">Ir al contenido</a>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/dashboard"><span class="brand-icon"><i class="bi bi-check2-square" aria-hidden="true"></i></span><span>Gestor de tareas<small>ESPACIO DE TRABAJO</small></span></a>
+    <p class="nav-label">GENERAL</p>
+    <nav aria-label="Navegación principal">
+      <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page"><span aria-hidden="true"><i class="bi bi-speedometer2"></i></span> Dashboard</a>
+      <a routerLink="/tareas" routerLinkActive="active" ariaCurrentWhenActive="page"><span aria-hidden="true"><i class="bi bi-kanban"></i></span> Tareas</a>
+      <a routerLink="/usuarios" routerLinkActive="active" ariaCurrentWhenActive="page"><span aria-hidden="true"><i class="bi bi-people"></i></span> Usuarios</a>
+    </nav>
+    <div class="sidebar-footer"><i class="bi bi-lightning-charge-fill text-warning me-1" aria-hidden="true"></i> Organizá el trabajo.<br>Seguí cada avance.</div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><span><i class="bi bi-code-slash me-2" aria-hidden="true"></i>Equipo de desarrollo</span><span class="workspace-tag"><i class="bi bi-building me-1" aria-hidden="true"></i>Organización interna</span></header>
+    <main id="contenido" tabindex="-1"><router-outlet /></main>
+    <footer>Gestor de tareas · Programación en Nuevas Tecnologías II</footer>
+  </div>
+</div>

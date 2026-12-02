@@ -1,0 +1,52 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow"><i class="bi bi-people-fill me-1" aria-hidden="true"></i> EL EQUIPO</p>
+    <h1>Usuarios</h1>
+    <p>Las personas que hacen avanzar el trabajo.</p>
+  </div>
+  <a class="button" routerLink="/usuarios/nuevo"><i class="bi bi-person-plus-fill" aria-hidden="true"></i> Nuevo usuario</a>
+</div>
+
+@if (error()) {
+  <div class="alert d-flex align-items-center gap-2" role="alert">
+    <i class="bi bi-exclamation-triangle-fill fs-5" aria-hidden="true"></i>
+    <span class="flex-grow-1">{{ error() }}</span>
+    <button class="button secondary" (click)="cargar()"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Reintentar</button>
+  </div>
+}
+@if (cargando()) {
+  <p role="status" class="loading d-flex align-items-center gap-2"><span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span> Cargando usuarios...</p>
+}
+
+@if (!cargando() && !error()) {
+  <section class="panel table-panel">
+    <div class="panel-heading">
+      <h2><span class="heading-icon"><i class="bi bi-person-lines-fill" aria-hidden="true"></i></span>Usuarios registrados</h2>
+      <span class="count"><i class="bi bi-people me-1" aria-hidden="true"></i>{{ usuarios().length }}</span>
+    </div>
+    @if (usuarios().length) {
+      <div class="table-scroll">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Nombre</th><th>Email</th><th>Fecha de alta</th><th>Acciones</th></tr></thead>
+          <tbody>
+            @for (usuario of usuarios(); track usuario.id) {
+              <tr>
+                <td class="name-cell"><div class="d-flex align-items-center"><span class="avatar-sm" aria-hidden="true">{{ usuario.nombre.charAt(0).toUpperCase() }}</span>{{ usuario.nombre }}</div></td>
+                <td><i class="bi bi-envelope text-secondary me-2" aria-hidden="true"></i>{{ usuario.email }}</td>
+                <td class="text-nowrap"><i class="bi bi-calendar3 text-secondary me-2" aria-hidden="true"></i>{{ usuario.fechaAlta | date:'dd/MM/yyyy' }}</td>
+                <td><a class="text-link" [routerLink]="['/usuarios', usuario.id]" [attr.aria-label]="'Ver usuario ' + usuario.nombre"><i class="bi bi-eye" aria-hidden="true"></i> Ver detalle</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty">
+        <i class="bi bi-person-add d-block mb-3" style="font-size:44px;color:#0f766e" aria-hidden="true"></i>
+        <h3>Tu equipo empieza acá</h3>
+        <p>Registrá el primer usuario para poder asignarle tareas.</p>
+        <a class="button" routerLink="/usuarios/nuevo"><i class="bi bi-person-plus-fill" aria-hidden="true"></i> Registrar usuario</a>
+      </div>
+    }
+  </section>
+}

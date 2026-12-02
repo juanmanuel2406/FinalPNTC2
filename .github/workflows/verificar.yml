@@ -1,0 +1,78 @@
+name: Verificar aplicación
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compilar backend y validar migraciones
+        run: |
+          dotnet build backend/api.tareas/api.tareas.csproj -c Release
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --project backend/api.services --startup-project backend/api.tareas
+          dotnet ef migrations script --project backend/api.services --startup-project backend/api.tareas --output docs/base-de-datos.sql
+      - name: Instalar y compilar frontend
+        working-directory: frontend
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Iniciar API y probar endpoints
+        run: |
+          dotnet run --no-build -c Release --project backend/api.tareas --no-launch-profile --urls http://127.0.0.1:5050 > api.log 2>&1 &
+          echo $! > api.pid
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:5050/api/dashboard; then break; fi
+            sleep 1
+          done
+          python3 scripts/probar_api.py backend/api.tareas/database/tareas.db
+      - name: Probar pantallas y generar capturas reales
+        working-directory: frontend
+        run: npm test
+      - name: Comprobar persistencia después de reiniciar
+        run: |
+          kill "$(cat api.pid)"
+          wait "$(cat api.pid)" 2>/dev/null || true
+          for i in $(seq 1 20); do
+            if ! curl --fail --silent http://127.0.0.1:5050/api/dashboard; then break; fi
+            sleep 1
+          done
+          dotnet run --no-build -c Release --project backend/api.tareas --no-launch-profile --urls http://127.0.0.1:5050 > api-reinicio.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:5050/api/dashboard; then break; fi
+            sleep 1
+          done
+          python3 scripts/probar_api.py --persistencia
+      - name: Conservar resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pruebas-y-capturas
+          path: |
+            docs/capturas
+            frontend/playwright-report
+            frontend/test-results
+            api*.log
+      - name: Guardar capturas, script SQL y versiones de dependencias
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/capturas docs/base-de-datos.sql frontend/package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: agregar capturas verificadas y dependencias resueltas"
+            git push
+          fi
